@@ -70,37 +70,44 @@ def parse_voice_command(text):
     """
     text = text.lower()
     
-    # Emergency Stop
-    if any(k in text for k in ["stop", "emergency", "halt"]):
+    # 1. Personal Greeting for Jarvis & Abi
+    if any(k in text for k in ["hello jarvis", "hey jarvis", "hi jarvis", "jarvis hello"]):
+        return "GREETING", "Hello Abi! All systems are online. How can I assist you with sorting today?"
+
+    elif text.strip() == "jarvis":
+        return "GREETING", "Yes Abi, I am listening."
+
+    # 2. Emergency Stop
+    elif any(k in text for k in ["stop", "emergency", "halt"]):
         return "EMERGENCY_STOP", "Emergency stop triggered! Halting arm motion."
 
-    # Automated Sort Cycle
+    # 3. Automated Sort Cycle
     elif any(k in text for k in ["sort", "start", "scan", "segregate"]):
-        return "SORT", "Sorting cycle initiated. Scanning camera for items."
+        return "SORT", "Sorting cycle initiated, Abi. Scanning camera for items."
 
-    # Manual Metal Override
+    # 4. Manual Overrides
     elif "metal" in text:
-        return "MANUAL_METAL", "Manual override. Sorting to metal bin."
+        return "MANUAL_METAL", "Manual override acknowledged. Sorting item to the metal bin."
 
-    # Manual Plastic Override
     elif "plastic" in text:
-        return "MANUAL_PLASTIC", "Manual override. Sorting to plastic bin."
+        return "MANUAL_PLASTIC", "Manual override acknowledged. Sorting item to the plastic bin."
 
-    # Return Home
+    # 5. Return Home
     elif any(k in text for k in ["home", "reset"]):
         return "HOME", "Resetting arm to home position."
 
-    # System Status
+    # 6. System Status
     elif "status" in text:
-        return "STATUS", "System is online and ready for commands."
+        return "STATUS", "All systems are operational and ready for segregation, Abi."
 
     return None, None
 
 def main():
     print("=" * 60)
-    print("  Waste Segregation Robot - Offline Voice Command Module")
+    print("       JARVIS - Waste Segregation Voice Assistant")
     print("=" * 60)
     print("Available Voice Commands:")
+    print("  - 'Hello Jarvis'     -> Jarvis greets you back ('Hello Abi!')")
     print("  - 'Sort' / 'Start'   -> Starts camera scan and arm cycle")
     print("  - 'Metal'            -> Manual sort to Metal bin")
     print("  - 'Plastic'          -> Manual sort to Plastic bin")
@@ -110,7 +117,7 @@ def main():
     print("=" * 60)
     print("\nListening to your microphone... (Press Ctrl+C to stop)\n")
 
-    speak("Voice control activated. Ready for commands.")
+    speak("Jarvis is online. Hello Abi, all systems are operational.")
 
     # Start audio stream from default microphone: 16kHz, 1 channel (mono), 16-bit
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16',
