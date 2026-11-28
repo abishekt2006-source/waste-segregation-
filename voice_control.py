@@ -7,15 +7,37 @@ import sounddevice as sd
 from vosk import Model, KaldiRecognizer
 
 # 1. Text-to-Speech Engine Setup
-tts_engine = pyttsx3.init()
-tts_engine.setProperty('rate', 160)     # Speed of speech
-tts_engine.setProperty('volume', 0.9)   # Volume (0.0 to 1.0)
+import subprocess
+import threading
+
+def _speak_thread(text):
+    """Speaks using Windows Native Speech Synthesizer or pyttsx3 in an isolated thread."""
+    clean_text = text.replace("'", "").replace('"', "")
+    
+    # Try Windows Native Speech first (bypasses any sounddevice audio locks)
+    if sys.platform == "win32":
+        try:
+            ps_code = f"Add-Type -AssemblyName System.Speech; $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer; $synth.Speak('{clean_text}')"
+            subprocess.run(["powershell", "-NoProfile", "-Command", ps_code],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        except Exception:
+            pass
+
+    # Fallback to pyttsx3 (for Linux / Jetson Nano later)
+    try:
+        engine = pyttsx3.init()
+        engine.setProperty('rate', 160)
+        engine.say(text)
+        engine.runAndWait()
+    except Exception as e:
+        print(f"[TTS Warning]: {e}")
 
 def speak(text):
-    """Speaks out text through speakers/headphones."""
+    """Speaks out text through speakers without blocking the microphone loop."""
     print(f"\n[ROBOT VOICE] >> \"{text}\"")
-    tts_engine.say(text)
-    tts_engine.runAndWait()
+    # Launch in a background thread so audio output does not freeze microphone input
+    threading.Thread(target=_speak_thread, args=(text,), daemon=True).start()
 
 # 2. Check for the Vosk Model Folder
 MODEL_PATH = "model"
