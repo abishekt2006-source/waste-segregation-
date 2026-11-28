@@ -70,12 +70,12 @@ def parse_voice_command(text):
     """
     text = text.lower()
     
-    # 1. Personal Greeting for Jarvis & Abi
+    # 1. Personal Greeting for Jarvis & VSSA
     if any(k in text for k in ["hello jarvis", "hey jarvis", "hi jarvis", "jarvis hello"]):
-        return "GREETING", "Hello Abi! All systems are online. How can I assist you with sorting today?"
+        return "GREETING", "Hello Vssa! All systems are online. How can I assist you with sorting today?"
 
     elif text.strip() == "jarvis":
-        return "GREETING", "Yes Abi, I am listening."
+        return "GREETING", "Yes Vssa, I am listening."
 
     # 2. Emergency Stop
     elif any(k in text for k in ["stop", "emergency", "halt"]):
@@ -83,7 +83,7 @@ def parse_voice_command(text):
 
     # 3. Automated Sort Cycle
     elif any(k in text for k in ["sort", "start", "scan", "segregate"]):
-        return "SORT", "Sorting cycle initiated, Abi. Scanning camera for items."
+        return "SORT", "Sorting cycle initiated, Vssa. Scanning camera for items."
 
     # 4. Manual Overrides
     elif "metal" in text:
@@ -98,7 +98,7 @@ def parse_voice_command(text):
 
     # 6. System Status
     elif "status" in text:
-        return "STATUS", "All systems are operational and ready for segregation, Abi."
+        return "STATUS", "All systems are operational and ready for segregation, Vssa."
 
     return None, None
 
@@ -117,7 +117,7 @@ def main():
     print("=" * 60)
     print("\nListening to your microphone... (Press Ctrl+C to stop)\n")
 
-    speak("Jarvis is online. Hello Abi, all systems are operational.")
+    speak("Jarvis is online. Hello Vssa, all systems are operational.")
 
     # Start audio stream from default microphone: 16kHz, 1 channel (mono), 16-bit
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16',
