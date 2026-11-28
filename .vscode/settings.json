@@ -1,0 +1,9 @@
+{
+    "python.defaultInterpreterPath": "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe",
+    "python.analysis.extraPaths": [
+        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages"
+    ],
+    "python.autoComplete.extraPaths": [
+        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages"
+    ]
+}
