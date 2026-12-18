@@ -1,9 +1,14 @@
 {
     "python.defaultInterpreterPath": "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe",
     "python.analysis.extraPaths": [
-        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages"
+        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages",
+        "C:\\Users\\Abishek T\\Desktop\\micro"
     ],
     "python.autoComplete.extraPaths": [
-        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages"
-    ]
+        "C:\\Users\\Abishek T\\AppData\\Local\\Python\\pythoncore-3.15-64\\Lib\\site-packages",
+        "C:\\Users\\Abishek T\\Desktop\\micro"
+    ],
+    "python.analysis.diagnosticSeverityOverrides": {
+        "reportMissingImports": "none"
+    }
 }

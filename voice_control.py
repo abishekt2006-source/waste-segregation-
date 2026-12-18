@@ -85,12 +85,18 @@ def parse_voice_command(text):
     elif any(k in text for k in ["sort", "start", "scan", "segregate"]):
         return "SORT", "Sorting cycle initiated, Vssa. Scanning camera for items."
 
-    # 4. Manual Overrides
+    # 4. Manual Overrides for 4 Bins
     elif "metal" in text:
         return "MANUAL_METAL", "Manual override acknowledged. Sorting item to the metal bin."
 
     elif "plastic" in text:
         return "MANUAL_PLASTIC", "Manual override acknowledged. Sorting item to the plastic bin."
+
+    elif "paper" in text or "book" in text:
+        return "MANUAL_PAPER", "Manual override acknowledged. Sorting item to the paper bin."
+
+    elif "waste" in text or "electronic" in text or "circuit" in text:
+        return "MANUAL_EWASTE", "Manual override acknowledged. Sorting item to the e-waste bin."
 
     # 5. Return Home
     elif any(k in text for k in ["home", "reset"]):
