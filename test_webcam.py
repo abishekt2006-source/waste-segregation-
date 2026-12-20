@@ -69,7 +69,8 @@ while True:
     # - imgsz=416: Matches training resolution for maximum feature accuracy
     # - conf=0.45: Eliminates low-confidence false positives
     # - iou=0.45: Non-maximum suppression to prevent duplicate overlapping boxes
-    results = model.predict(source=frame, imgsz=416, conf=0.45, iou=0.45, verbose=False)
+    frame_area = frame.shape[0] * frame.shape[1]
+    results = model.predict(source=frame, imgsz=416, conf=0.60, iou=0.45, verbose=False)
 
     active_target_bin = None
     max_confidence = 0.0
@@ -78,6 +79,8 @@ while True:
     for box in results[0].boxes:
         # Get coordinates
         x1, y1, x2, y2 = map(int, box.xyxy[0])
+        if ((x2 - x1) * (y2 - y1)) / frame_area > 0.60:
+            continue
         conf = float(box.conf[0])
         cls_id = int(box.cls[0])
         raw_label = model.names[cls_id]

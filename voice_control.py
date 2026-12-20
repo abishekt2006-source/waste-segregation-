@@ -52,7 +52,9 @@ if not os.path.exists(MODEL_PATH):
 
 print("\n[INIT] Loading offline speech model from 'model/'...")
 model = Model(MODEL_PATH)
-recognizer = KaldiRecognizer(model, 16000)
+# Restrict Vosk to a strict keyword grammar so it ONLY listens for these commands
+GRAMMAR = '["metal", "paper", "plastic", "e waste", "waste", "[unk]"]'
+recognizer = KaldiRecognizer(model, 16000, GRAMMAR)
 
 # Queue to hold incoming audio chunks from microphone
 audio_queue = queue.Queue()
@@ -66,45 +68,23 @@ def audio_callback(indata, frames, time_info, status):
 def parse_voice_command(text):
     """
     Parses spoken text into structured robot commands.
-    Returns: action string, or None
+    Strictly listens only for: metal, paper, e-waste, and plastic.
     """
-    text = text.lower()
-    
-    # 1. Personal Greeting for Jarvis & VSSA
-    if any(k in text for k in ["hello jarvis", "hey jarvis", "hi jarvis", "jarvis hello"]):
-        return "GREETING", "Hello Vssa! All systems are online. How can I assist you with sorting today?"
+    text = text.lower().strip()
+    if not text or text == "[unk]":
+        return None, None
 
-    elif text.strip() == "jarvis":
-        return "GREETING", "Yes Vssa, I am listening."
-
-    # 2. Emergency Stop
-    elif any(k in text for k in ["stop", "emergency", "halt"]):
-        return "EMERGENCY_STOP", "Emergency stop triggered! Halting arm motion."
-
-    # 3. Automated Sort Cycle
-    elif any(k in text for k in ["sort", "start", "scan", "segregate"]):
-        return "SORT", "Sorting cycle initiated, Vssa. Scanning camera for items."
-
-    # 4. Manual Overrides for 4 Bins
-    elif "metal" in text:
-        return "MANUAL_METAL", "Manual override acknowledged. Sorting item to the metal bin."
+    if "metal" in text:
+        return "MANUAL_METAL", "Sorting item to the metal bin."
 
     elif "plastic" in text:
-        return "MANUAL_PLASTIC", "Manual override acknowledged. Sorting item to the plastic bin."
+        return "MANUAL_PLASTIC", "Sorting item to the plastic bin."
 
-    elif "paper" in text or "book" in text:
-        return "MANUAL_PAPER", "Manual override acknowledged. Sorting item to the paper bin."
+    elif "paper" in text:
+        return "MANUAL_PAPER", "Sorting item to the paper bin."
 
-    elif "waste" in text or "electronic" in text or "circuit" in text:
-        return "MANUAL_EWASTE", "Manual override acknowledged. Sorting item to the e-waste bin."
-
-    # 5. Return Home
-    elif any(k in text for k in ["home", "reset"]):
-        return "HOME", "Resetting arm to home position."
-
-    # 6. System Status
-    elif "status" in text:
-        return "STATUS", "All systems are operational and ready for segregation, Vssa."
+    elif "waste" in text:
+        return "MANUAL_EWASTE", "Sorting item to the e-waste bin."
 
     return None, None
 

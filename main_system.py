@@ -86,8 +86,14 @@ def scan_and_segregate():
                 continue
             frame_copy = current_frame.copy()
 
-        results = model.predict(source=frame_copy, imgsz=416, conf=0.45, iou=0.45, verbose=False)
+        frame_area = frame_copy.shape[0] * frame_copy.shape[1]
+        results = model.predict(source=frame_copy, imgsz=416, conf=0.60, iou=0.45, verbose=False)
         for box in results[0].boxes:
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            box_area = (x2 - x1) * (y2 - y1)
+            # Ignore oversized detections (e.g., human torso or background wall)
+            if box_area / frame_area > 0.60:
+                continue
             conf = float(box.conf[0])
             cls_id = int(box.cls[0])
             raw_label = model.names[cls_id]
@@ -240,14 +246,17 @@ def main():
         with frame_lock:
             current_frame = frame.copy()
 
-        # Run Real-Time HUD Detection
-        results = model.predict(source=frame, imgsz=416, conf=0.45, iou=0.45, verbose=False)
+        # Run Real-Time HUD Detection (higher conf=0.60 + area filter to reject humans/background)
+        frame_area = frame.shape[0] * frame.shape[1]
+        results = model.predict(source=frame, imgsz=416, conf=0.60, iou=0.45, verbose=False)
 
         active_category = None
         max_conf = 0.0
 
         for box in results[0].boxes:
             x1, y1, x2, y2 = map(int, box.xyxy[0])
+            if ((x2 - x1) * (y2 - y1)) / frame_area > 0.60:
+                continue
             conf = float(box.conf[0])
             cls_id = int(box.cls[0])
             raw_label = model.names[cls_id]
