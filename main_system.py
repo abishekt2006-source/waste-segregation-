@@ -65,9 +65,13 @@ frame_lock = threading.Lock()
 def scan_and_segregate():
     """Performs 1-second multi-frame verification and commands arm to one of 4 bins."""
     global STATE
+    if arm_controller.is_busy():
+        print("[BUSY] Arm is currently executing a movement sequence.")
+        return
+
     with state_lock:
         if STATE != "IDLE":
-            print("[BUSY] Arm is currently executing another task.")
+            print("[BUSY] System is currently executing another task.")
             return
         STATE = "SCANNING"
 
@@ -189,6 +193,7 @@ def voice_listener_thread():
                             threading.Thread(target=arm_controller.go_home, daemon=True).start()
 
                         elif action == "EMERGENCY_STOP":
+                            arm_controller.emergency_stop()
                             speak("Emergency stop! Arm motion halted.")
 
                         elif action == "STATUS":
@@ -202,9 +207,10 @@ def main():
     print("=" * 70)
     print("  JARVIS - 4-BIN Automated Waste Segregation System")
     print("=" * 70)
+    print("Hardware Target: Jetson Nano + USB Serial -> ESP32 -> PCA9685 (3x MG995 + 1x SG90)")
     print("Bins: [1] PLASTIC  |  [2] METAL  |  [3] PAPER  |  [4] E-WASTE")
     print("Voice Commands: 'Hello Jarvis', 'Sort', 'Plastic', 'Metal', 'Paper', 'E-Waste'")
-    print("Keyboard Controls: [S] = Scan & Sort, [H] = Home, [Q] = Quit")
+    print("Keyboard Controls: [S] = Scan & Sort, [H] = Home, [E] = Emergency Stop, [Q] = Quit")
     print("=" * 70)
 
     # 1. Reset arm to home position
@@ -284,8 +290,11 @@ def main():
             threading.Thread(target=scan_and_segregate, daemon=True).start()
         elif key == ord('h'):
             threading.Thread(target=arm_controller.go_home, daemon=True).start()
+        elif key == ord('e'):
+            arm_controller.emergency_stop()
 
     system_running = False
+    arm_controller.disconnect()
     cap.release()
     cv2.destroyAllWindows()
     print("\n[SHUTDOWN] System terminated cleanly.")
